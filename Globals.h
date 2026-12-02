@@ -39,7 +39,7 @@ using namespace std;
 	#define DEFAULT_SELECTED_ZONE_IDX 0u
 	#define DEFAULT_SELECTED_TRAINER_IDX 0u
 	#define DEFAULT_MAX_EVENTS 2000u
-	#define DEFAULT_CUSTOM_FEATURES falseç
+	#define DEFAULT_CUSTOM_FEATURES false
 
 #define STAT_COUNT 6
 

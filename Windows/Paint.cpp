@@ -3,17 +3,71 @@
 #include "Utils/NDS/NCGRFormat.h"
 #include "Utils/NDS/NCLRFormat.h"
 
-Paint::Paint(string imgPath, string palPath, string imgSavePath, string palSavePath, u32 flags) : texture((ImTextureID)0), update(true), currPalIdx(0), currColor(0), zoom(1.0f), imgSavePath(imgSavePath), palSavePath(palSavePath), saveFlags(flags)
+Paint::Paint(string imgPath, string palPath, string imgSavePath, string palSavePath, u32 flags) : mode(EDITOR_MODE), texture((ImTextureID)0), update(true), currPalIdx(0), currColor(0), zoom(1.0f), imgSavePath(imgSavePath), palSavePath(palSavePath), saveFlags(flags)
 {
+    bool noImg = (imgPath.size() == 0);
+    bool noPal = (palPath.size() == 0);
+    if ((flags & IMAGE_FREE_MODE) != 0 || noImg)
+        mode = FREE_MODE;
+
     selection.x = -1;
 
-    FileStream imgStream;
-    LoadFileStream(imgStream, imgPath);
-    LoadNCGR(imgStream, image, flags);
+    switch (mode)
+    {
+        case FREE_MODE:
+            {
+                if (noImg)
+                {
+                    image.size = flags * flags;
+                    image.data = new u8[image.size];
+                    memset(image.data, 0, image.size);
 
-    FileStream palStream;
-    LoadFileStream(palStream, palPath);
-    LoadNCLR(palStream, palette);
+                    image.width = flags;
+                    image.height = flags;
+
+                    image.depth = 8;
+                    image.type = COLOR_TYPE_PALETTE;
+                    image.format = FORMAT_LINEAR;
+                }
+                else
+                {
+                    FileStream imgStream;
+                    LoadFileStream(imgStream, imgPath);
+                    LoadIMGY(imgStream, image);
+                    ReleaseFileStream(imgStream);
+                }
+
+                if (noPal)
+                {
+                    palette.count = 1;
+                    memset(palette.sizes, PALETTE_SIZE, palette.count);
+                    memset(palette.colors, 0xFF, PALETTE_SIZE);
+                }
+                else
+                {
+                    FileStream palStream;
+                    LoadFileStream(palStream, palPath);
+                    LoadPALY(palStream, palette);
+
+                    ReleaseFileStream(palStream);
+                }
+            }
+            break;
+        case EDITOR_MODE:
+            {
+                FileStream imgStream;
+                LoadFileStream(imgStream, imgPath);
+                LoadNCGR(imgStream, image, flags);
+                ReleaseFileStream(imgStream);
+
+                FileStream palStream;
+                LoadFileStream(palStream, palPath);
+                LoadNCLR(palStream, palette);
+                ReleaseFileStream(palStream);
+
+            }
+            break;
+    }
 }
 
 Paint::~Paint() {}
@@ -71,6 +125,11 @@ ReturnState Paint::RenderGUI()
     {
         SaveAll();
     }
+
+    ImGui::SameLine();
+
+    if (mode == FREE_MODE)
+        ImGui::Text("Free Mode");
 
     ColorPalette();
 
@@ -293,15 +352,34 @@ void Paint::ColorPalette()
 
 void Paint::SaveAll()
 {
+    if (imgSavePath.size() == 0)
+        imgSavePath = "img_save";
+
+    if (palSavePath.size() == 0)
+        palSavePath = "pal_save";
+
     FileStream imgStream;
     LoadEmptyFileStream(imgStream);
-    SaveNCGR(imgStream, image, saveFlags);
-    SaveFileStream(imgStream, imgSavePath);
-    ReleaseFileStream(imgStream);
 
     FileStream palStream;
     LoadEmptyFileStream(palStream);
-    SaveNCLR(palStream, palette);
+
+    switch (mode)
+    {
+        case FREE_MODE:
+            SaveIMGY(imgStream, image);
+
+            SavePALY(palStream, palette);
+            break;
+        case EDITOR_MODE:
+            SaveNCGR(imgStream, image, saveFlags);
+            SaveNCLR(palStream, palette);
+            break;
+    }
+
+    SaveFileStream(imgStream, imgSavePath);
+    ReleaseFileStream(imgStream);
+
     SaveFileStream(palStream, palSavePath);
     ReleaseFileStream(palStream);
 }

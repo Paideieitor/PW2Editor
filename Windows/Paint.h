@@ -3,6 +3,12 @@
 
 #include "Windows/Window.h"
 
+enum PaintMode
+{
+    EDITOR_MODE,
+    FREE_MODE,
+};
+
 enum ActionType
 {
     SELECT_PALETTE,
@@ -29,7 +35,7 @@ enum Tool
     TOOL_BRUSH,
     TOOL_PICKER,
     TOOL_BUCKET,
-    //TOOL_SELECT,
+    TOOL_SELECT,
     TOOL_MAX,
 };
 
@@ -48,6 +54,8 @@ protected:
     void BucketSpread(int x, int y, u8 prevCol, u8 col);
 
 private:
+    PaintMode mode;
+
     Image image;
     Palette palette;
     GLuint texture;

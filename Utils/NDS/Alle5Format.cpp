@@ -1,4 +1,5 @@
 ﻿#include <map>
+#include <cstring>
 
 #include "System.h"
 
@@ -399,4 +400,52 @@ bool SaveAlle5File(const string& path, const vector<string>& lines)
 
     ReleaseFileStream(fileStream);
     return true;
+}
+
+string RawToString(u16* raw, u32 size)
+{
+    wstring input;
+    for (u32 i = 0; i < size; ++i)
+    {
+        u16 character = raw[i];
+        if (character == 0xFFFF)
+            break;
+
+        map<u16, u16>::iterator itr = specialCharacters.find(character);
+        if (itr != specialCharacters.end())
+            character = itr->second;
+
+        input.push_back((wchar_t)character);
+    }
+
+    return WideToUtf8(input);
+}
+
+void StringToRaw(u16* raw, u32 size, string str)
+{
+    memset(raw, 0, size * sizeof(u16));
+
+    wstring output = Utf8ToWide(str);
+    u32 length = output.length();
+    for (u32 i = 0; i < length && i < size; ++i)
+    {
+        u16 character = (u16)output.at(i);
+
+        for (map<u16, u16>::iterator itr = specialCharacters.begin();
+                itr != specialCharacters.end(); ++itr)
+        {
+            if (itr->second == character)
+            {
+                character = itr->first;
+                break;
+            }
+        }
+
+        raw[i] = character;
+    }
+
+    if (length < size - 1)
+        raw[length] = 0xFFFF;
+    else
+        raw[size - 1] = 0xFFFF;
 }

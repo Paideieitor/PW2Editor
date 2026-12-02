@@ -10,6 +10,8 @@
 Move::Move(Engine* const engine, u32 group) : Module(engine, group),
 types(engine->GetTextFile(TYPE_NAME_FILE_ID))
 {
+	if (engine->PatchIsInstalled())
+        conditions.emplace_back("Throat Chop");
 }
 
 ReturnState Move::RenderGUI()
@@ -57,7 +59,7 @@ ReturnState Move::RenderGUI()
 			MOVE_INPUT_INT(CONDITION_DURATION, "Duration", 255, 0);
 
 			MOVE_INPUT_INT(TURN_MIN, "Minimum Turns", 255, 0);
-			MOVE_INPUT_INT(TURN_MIN, "Maximum Turns", 255, 0);
+			MOVE_INPUT_INT(TURN_MAX, "Maximum Turns", 255, 0);
 
 			ImGui::Text("Behavior");
 			MOVE_INPUT_INT(BEHAVIOR, "", 0xFFFF, 0);

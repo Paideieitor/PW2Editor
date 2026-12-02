@@ -53,7 +53,7 @@ private:
 		"Ally Side",
 		"Unknown",
 	};
-	const vector<string> conditions = {
+	vector<string> conditions = {
 		"None",
 		"Paralysis",
 		"Sleep",
@@ -90,7 +90,9 @@ private:
 		"Skydrop",
 		"Accuracy Up",
 		"Aqua Ring",
-		"All",
+		"Cure All",
+		"Cure Lum Berry",
+		"Cure Mental",
 	};
 	const vector<string> stats = {
 		"Null",
@@ -101,6 +103,7 @@ private:
 		"Speed",
 		"Accuracy",
 		"Evasion",
+        "Omni-Boost",
 	};
 };
 

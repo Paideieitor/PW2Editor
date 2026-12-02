@@ -3,6 +3,8 @@
 
 #include "Globals.h"
 
+#include "Utils/FileUtils.h"
+
 #define TILE_SIZE 8
 
 enum ColorType : u8 {
@@ -27,6 +29,8 @@ enum ImageFlags
     IMAGE_FLAG_TRANSPARENT_BG = 1 << 2,
     IMAGE_FLAG_PKM_ICON = 1 << 3,
     IMAGE_FLAG_ITEM_ICON = 1 << 4,
+
+    IMAGE_FREE_MODE = 1 << 8,
 };
 
 struct Image {
@@ -63,5 +67,8 @@ struct Image {
     ImageFormat originalFormat;
     u16 unknown[2];
 };
+
+bool LoadIMGY(const FileStream& stream, Image& image);
+bool SaveIMGY(FileStream& stream, const Image& image);
 
 #endif // _IMAGE_H

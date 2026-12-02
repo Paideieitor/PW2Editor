@@ -16,5 +16,8 @@ bool LoadAlle5File(const string& path, vector<string>& lines);
 
 bool SaveAlle5File(const string& path, const vector<string>& lines);
 
+string RawToString(u16* raw, u32 size);
+void StringToRaw(u16* raw, u32 size, string str);
+
 #endif // _ALLE5_FORMAT_H
 

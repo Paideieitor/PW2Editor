@@ -261,6 +261,8 @@ bool Engine::PMCCheck()
 
 bool Engine::PatchIsInstalled()
 {
+    // TODO: Workaround
+    return true;
 	if (!PMCCheck())
 		return false;
 	return PathExists(PathConcat(project->path, PATCH_INSTALLED_FILE));
@@ -268,9 +270,9 @@ bool Engine::PatchIsInstalled()
 
 bool Engine::PW2CodeCheck()
 {
-#if _DEBUG
+// #if _DEBUG
 	return true;
-#endif
+// #endif
 	string patchPath = DEPLOY_PATCH_DIR;
 	if (!PathExists(patchPath))
 		return false;

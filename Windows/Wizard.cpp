@@ -356,41 +356,35 @@ ReturnState Wizard::CreateProject(const string& path)
 		fclose(headerFile);
 
 		project.path = PathConcat(project.ctrMapProjectDir, CTRMAP_PW2_DIR);
-		if (PathExists(project.path))
-		{
-			if (LoadProjectSettings(project, project.path) != OK)
-			{
-				Log(WARNING, "Could not load existing project (%s)", project.path.c_str());
-				return STOP;
-			}
+		if (!PathExists(project.path))
+        {
+            if (!CreateFolder(project.path.c_str()))
+            {
+                Log(WARNING, "Unable to create %s project folder", project.name.c_str());
+                return STOP;
+            }
+        }
 
-			Log(INFO, "Loaded Project %s", project.name.c_str());
-		}
-		else
-		{
-			if (!CreateFolder(project.path.c_str()))
-			{
-				Log(WARNING, "Unable to create %s project folder", project.name.c_str());
-				return STOP;
-			}
+        if (LoadProjectSettings(project, project.path) != OK)
+        {
+            project.settingsPath = PathConcat(project.path, string(SETTINGS_NAME) + KLIN_TERMINATION);
+            if (!CreateFile(project.settingsPath))
+            {
+                Log(WARNING, "Could not create project file (%s)", project.settingsPath.c_str());
+                return STOP;
+            }
 
+            if (SaveProjectSettings(project) != OK)
+            {
+                Log(WARNING, "Could not save project in file (%s)", project.settingsPath.c_str());
+                return STOP;
+            }
 
-			project.settingsPath = PathConcat(project.path, string(SETTINGS_NAME) + KLIN_TERMINATION);
-			if (!CreateFile(project.settingsPath))
-			{
-				Log(WARNING, "Could not create project file (%s)", project.settingsPath.c_str());
-				return STOP;
-			}
+            Log(INFO, "Created Project %s", project.name.c_str());
+        }
 
-			if (SaveProjectSettings(project) != OK)
-			{
-				Log(WARNING, "Could not save project in file (%s)", project.settingsPath.c_str());
-				return STOP;
-			}
+        Log(INFO, "Loaded Project %s", project.name.c_str());
 
-			Log(INFO, "Created Project %s", project.name.c_str());
-		}
-		
 		projectList.insert(projectList.begin(), project);
 
 		UpdateProjectListOrderAdd();

@@ -163,3 +163,34 @@ bool SaveNCLR(FileStream& fileStream, const Palette& palette)
     
     return true;
 }
+
+bool LoadPALY(const FileStream& stream, Palette& palette)
+{
+    if (!AuthFileIdentifier(stream, 0x0, "PALY"))
+        return false;
+
+    palette.count = 1;
+    palette.sizes[0] = PALETTE_SIZE;
+
+    u32 current = 0x4;
+    for (u32 idx = 0; idx < PALETTE_SIZE; ++idx)
+    {
+        u16 color = FileStreamReadUpdate<u16>(stream, current);
+        palette.colors[idx] = BGR5ToRGBA(color);
+    }
+
+    return true;
+}
+
+bool SavePALY(FileStream& stream, const Palette& palette)
+{
+    FileStreamBufferWriteBack(stream, (const u8*)"PALY", 4);
+
+    for (u32 idx = 0; idx < PALETTE_SIZE; ++idx)
+    {
+        u16 bgr5 = RGBAToBGR5(palette.colors[idx]);
+        FileStreamPutBack<u16>(stream, bgr5);
+    }
+
+    return true;
+}

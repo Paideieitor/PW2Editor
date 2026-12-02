@@ -297,3 +297,43 @@ void Image::Tangle()
 
     data = buffer;
 }
+
+bool LoadIMGY(const FileStream& stream, Image& image)
+{
+    if (!AuthFileIdentifier(stream, 0x0, "IMGY"))
+        return false;
+
+    u32 side = FileStreamRead<u32>(stream, 0x4);
+
+    image.size = (side * side) / 2;
+    image.data = new u8[image.size];
+    FileStreamBufferRead(stream, 0x8, image.data, image.size);
+
+    image.width = side;
+    image.height = side;
+
+    image.depth = 4;
+    image.type = COLOR_TYPE_PALETTE;
+    image.format = FORMAT_HORIZONTAL;
+
+    image.ToLinear();
+    image.To8Bits();
+
+    return true;
+}
+
+bool SaveIMGY(FileStream& stream, const Image& image)
+{
+    Image saveImg(image);
+    saveImg.To4Bits();
+    saveImg.ToHorizontal();
+
+    LoadEmptyFileStream(stream);
+    FileStreamBufferWriteBack(stream, (const u8*)"IMGY", 4);
+
+    FileStreamPutBack<u32>(stream, saveImg.width);
+
+    FileStreamBufferWriteBack(stream, saveImg.data, saveImg.size);
+
+    return true;
+}

@@ -6,38 +6,25 @@
 
 #include "Utils/NDS/NCLRFormat.h"
 #include "Utils/NDS/NCGRFormat.h"
+
+void Help()
+{
+    printf("-i -> Image input\n-p -> Palette input\n-si -> Image output\n-sp -> Palette output\n-f -> Flags (256 is Free Mode flag)\n");
+}
+
 int main(int argc, char* argv[])
 {
-    int t = 0;
-    if (t == 1)
-    {
-        FileStream test;
-        LoadFileStream(test, "Test/pkstaticPal");
-        Palette pal;
-        LoadNCLR(test, pal);
-        ReleaseFileStream(test);
-        SaveNCLR(test, pal);
-        SaveFileStream(test, "Test/pkstaticPalSave");
-        return 0;
-    }
-    else if (t == 2)
-    {
-        FileStream test;
-        LoadFileStream(test, "Test/pksprite");
-        Image img;
-        LoadNCGR(test, img, IMAGE_FLAG_DECOMP);
-        ReleaseFileStream(test);
-        SaveNCGR(test, img, IMAGE_FLAG_DECOMP);
-        SaveFileStream(test, "Test/pkspriteSave");
-        return 0;
-    }
-
     string imgPath, palPath, imgSavePath, palSavePath;
     u32 flags = 0;
 
     for (int arg = 1; arg < argc; ++arg)
     {
-        if (strcmp(argv[arg], "-i") == 0)
+        if (strcmp(argv[arg], "-h") == 0)
+        {
+            Help();
+            return 0;
+        }
+        else if (strcmp(argv[arg], "-i") == 0)
         {
             ++arg;
             imgPath = argv[arg];

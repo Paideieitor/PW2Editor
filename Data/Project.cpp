@@ -79,6 +79,7 @@ ReturnState LoadProjectSettings(Project& project, const string& path)
 	project.path = path;
 
 	project.name = PathGetLastName(PathEraseLastName(path));
+    Log(DEBUG, "Loading Project: %s", project.name.c_str());
 
 	if (IsFilePath(project.path))
 	{
