@@ -18,29 +18,32 @@
 
 #define PATH_FORMAT(path) (string("\"") + path + string("\""))
 
+// Sets the directory from where all file operations will start from
+void SetWorkingDirectory(const string& path);
+
 // Returns true if the path exists in the file system, false otherwise
-bool PathExists(const string& path);
+bool PathExists(const string& path, bool absolute = false);
 // Returns true if the path leads to a file, false otherwise
-bool IsFilePath(const string& path);
+bool IsFilePath(const string& path, bool absolute = false);
 // Returns the absolute path of a given relative path
-string GetAbsolutePath(const string& path);
+string GetAbsolutePath(const string& path, bool absolute = false);
 // Returns the extention of the file in the path if there is any
 string GetFileExtension(const string& path);
 
 // Creates a file in the given path, returns false if it fails
-bool CreateFile(const string& path);
+bool CreateFile(const string& path, bool absolute = false);
 // Removes a file in the given path, returns false if it fails
-bool RemoveFile(const string& path);
+bool RemoveFile(const string& path, bool absolute = false);
 // Copies a file to the given path
-bool CopyFile(const string& path, const string& copyPath);
+bool CopyFile(const string& path, const string& copyPath, bool absolute = false);
 
 // Creates a folder in the given path, returns false if it fails
-bool CreateFolder(const string& path);
+bool CreateFolder(const string& path, bool absolute = false);
 // Removes a folder and all its contents in the given path, returns the amount of deleted elements
-int RemoveFolder(const string& path);
+int RemoveFolder(const string& path, bool absolute = false);
 
 // Returns the list of elements inside a folder path
-vector<string> GetFolderElementList(const string& path);
+vector<string> GetFolderElementList(const string& path, bool absolute = false);
 
 // Changes the path separator to the Klinklang Engine standarized one
 void NormalizePathSeparator(string& path);
@@ -50,7 +53,7 @@ string PathConcat(const string& path, const string& concat);
 // Returns the given path string without the file portion
 string RemoveFileFromPath(const string& path);
 // Returns the file portion of the given path string
-string GetFileFromPath(const string& path, bool checkFile = true);
+string GetFileFromPath(const string& path);
 string PathRemoveExtension(const string& path);
 string PathGetLastName(const string& path);
 string PathEraseLastName(const string& path);

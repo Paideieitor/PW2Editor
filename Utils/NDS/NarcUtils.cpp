@@ -392,12 +392,12 @@ FileStream GetFileFromNARCDirectory(const string& narcDir, u32 fileIdx)
 {
 	Log(INFO, "Finding NARC data");
 	string filePath = PathConcat(narcDir, to_string(fileIdx));
-	if (!PathExists(filePath))
+	if (!PathExists(filePath, true))
 	{
 		Log(CRITICAL, "   NARC file doesn't exist");
 		return FileStream();
 	}
-	if (!IsFilePath(filePath))
+	if (!IsFilePath(filePath, true))
 	{
 		Log(CRITICAL, "   NARC file is a folder");
 		return FileStream();
@@ -418,14 +418,14 @@ FileStream GetFileFromNARCFileSystem(const string& filesystem, const string& nar
 {
 	string fullNarcPath = PathConcat(filesystem, narcPath);
 	Log(INFO, "Loading file %d in NARC %s", fileIdx, fullNarcPath.c_str());
-	if (!PathExists(fullNarcPath))
+	if (!PathExists(fullNarcPath, true))
 	{
 		Log(WARNING, "   NARC doesn't exist");
 		return FileStream();
 	}
 
 	FileStream romFile;
-	if (IsFilePath(fullNarcPath))
+	if (IsFilePath(fullNarcPath, true))
 		romFile = GetFileFromNARCFile(fullNarcPath, fileIdx);
 	else
 		romFile = GetFileFromNARCDirectory(fullNarcPath, fileIdx);

@@ -230,13 +230,13 @@ void Window::RenderExplorer()
         string newPath = explorerPath;
         if (ImGui::InputText("Path", &newPath, ImGuiInputTextFlags_EnterReturnsTrue))
         {
-            if (PathExists(newPath))
+            if (PathExists(newPath, true))
             {
                 explorerPath = newPath;
             }
         }
 
-        vector<string> folder = GetFolderElementList(explorerPath);
+        vector<string> folder = GetFolderElementList(explorerPath, true);
         bool selected = false;
         if (ImGui::Selectable("..", &selected)) {
             selected = false;
@@ -245,7 +245,7 @@ void Window::RenderExplorer()
         for (u32 i = 0; i < folder.size(); ++i)
         {
             string newPath = PathConcat(explorerPath, folder[i]);
-            bool isFile = IsFilePath(newPath);
+            bool isFile = IsFilePath(newPath, true);
             if (onlyFolders && isFile) {
                 continue;
             }

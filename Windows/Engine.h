@@ -60,12 +60,13 @@ public:
 	Engine(Project* const project);
 	~Engine();
 
-	bool UsavedData();
+	bool UnsavedData();
 	void Save();
 
 	bool PMCCheck();
 	bool PatchIsInstalled();
 
+    bool PW2BuilderCheck();
 	bool PW2CodeCheck();
 
 	void Quit(const string& msg = string());
@@ -143,13 +144,14 @@ private:
 	bool ReverseAction();
 	bool ReloadData();
 
+    void CompileBuilder();
 	void LoadPatchSettings();
 	void InstallPatch(string settingsPath);
 	void BuildPatch();
 	void UninstallPatch();
 
-	void DownloadPW2Code();
-	void UpdatePW2Code();
+	void DownloadRepo(const string& path, const string& repo);
+	void UpdateRepo(const string& path);
 
 	void MenuBar();
 
@@ -178,17 +180,20 @@ private:
 
 #define PMC_CHECK_PATH (string("vfs") + PATH_SEPARATOR + "overlay" + PATH_SEPARATOR + "overlay_0344.bin")
 
-#define DEV_TOOLS_DIR (string("..") + PATH_SEPARATOR + "Tools")
-#define DEV_BUILDER_DIR ".."
-#define DEV_PATCH_DIR (string("..") + PATH_SEPARATOR + "Code" + PATH_SEPARATOR + "PW2Code")
+#define GITHUB_LINK "https://github.com/"
+#define PW2CODE_LINK_PATH "Paideieitor/PW2Code"
+#define PW2BUILDER_LINK_PATH "Paideieitor/PW2Builder"
 
-#define DEPLOY_TOOLS_DIR (string("Patcher") + PATH_SEPARATOR + "Tools")
-#define DEPLOY_BUILDER_DIR "Patcher"
-#define DEPLOY_PATCH_DIR (string("Patcher") + PATH_SEPARATOR + "PW2Code")
+#define TOOLS_DIR "Tools"
+#define PATCH_DIR PathConcat(TOOLS_DIR, "PW2Code")
+#define BUILDER_DIR PathConcat(TOOLS_DIR, "PW2Builder")
 
-#define PW2CODE_LINK "https://github.com/Paideieitor/PW2Code"
-
-#define PATCH_BUILDER_FILE "PW2Builder.exe"
+#define BUILDER_SOURCE "Builder.cpp"
+#ifdef _WIN32
+#define BUILDER_EXECUTABLE "PW2Builder.exe"
+#else
+#define BUILDER_EXECUTABLE "PW2Builder"
+#endif
 
 #define PATCH_SETTINGS_FILE (string("Builder") + PATH_SEPARATOR + "buildSettings.txt")
 #define PATCH_INSTALLED_FILE (string("Builder") + PATH_SEPARATOR + "install.log")
@@ -200,7 +205,7 @@ private:
 #ifdef _WIN32
 #define TEMP_CMD "temp.bat"
 #else
-#define TEMP_CMD "temp.sh"
+#define TEMP_CMD "./temp.sh"
 #endif
 
 #endif // _ENGINE_H

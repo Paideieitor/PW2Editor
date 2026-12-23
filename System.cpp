@@ -1,6 +1,9 @@
 #include <cstdarg>
 #include <iostream>
 #include <chrono>
+#ifndef _WIN32
+#include <unistd.h>
+#endif
 
 #include "System.h"
 
@@ -16,6 +19,8 @@ const char* logLevels[] = {
 
 string logStr = string();
 
+#define TEMP_LOGS 1
+
 string GetLogName()
 {
 	if (logStr.empty())
@@ -23,7 +28,12 @@ string GetLogName()
 		time_t currentTime = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
 		logStr = "Logs";
         logStr += PATH_SEPARATOR;
+#if TEMP_LOGS
+        logStr += "temp.log";
+        RemoveFile(logStr);
+#else
         logStr += to_string(currentTime) + ".log";
+#endif
 	}
 	return logStr;
 }
@@ -34,6 +44,10 @@ void Log(LogLevel logLevel, const char* format, ...)
 		return;
 	
 	string logName = GetLogName();
+#ifndef _WIN32
+    fflush(stdout);
+    int stdoutBackup = dup(STDOUT_FILENO);
+#endif
 	FILE* logFile = freopen(logName.c_str(), "a", stdout);
 	if (logFile == nullptr)
 	{
@@ -52,4 +66,10 @@ void Log(LogLevel logLevel, const char* format, ...)
 	printf("\n");
 
 	fclose(logFile);
+
+#ifndef _WIN32
+    fflush(stdout);
+    dup2(stdoutBackup, STDOUT_FILENO);
+    close(stdoutBackup);
+#endif
 }

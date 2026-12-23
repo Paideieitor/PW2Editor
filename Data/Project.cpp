@@ -81,14 +81,14 @@ ReturnState LoadProjectSettings(Project& project, const string& path)
 	project.name = PathGetLastName(PathEraseLastName(path));
     Log(DEBUG, "Loading Project: %s", project.name.c_str());
 
-	if (IsFilePath(project.path))
+	if (IsFilePath(project.path, true))
 	{
 		Log(WARNING, "Project %s is not a folder", project.name.c_str());
 		return ERROR;
 	}
 
 	project.settingsPath = PathConcat(project.path, string(SETTINGS_NAME) + KLIN_TERMINATION);
-	if (!PathExists(project.settingsPath))
+	if (!PathExists(project.settingsPath, true))
 	{
 		Log(WARNING, "Could not find project file (%s)", project.settingsPath.c_str());
 		return ERROR;

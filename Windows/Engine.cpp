@@ -19,6 +19,8 @@
 #include "Modules/Trainer.h"
 #include "Modules/Encounter.h"
 
+#define SCRIPT_RUN(script) system((string("chmod +x ") + PATH_FORMAT(script)).c_str()); system(PATH_FORMAT(script).c_str());
+
 #define CACHE_SIZE 64
 
 enum DataNarc
@@ -230,7 +232,7 @@ Engine::~Engine()
 	Log(INFO, "    Destroying success");
 }
 
-bool Engine::UsavedData()
+bool Engine::UnsavedData()
 {
 	for (u32 idx = 0; idx < (u32)datas.size(); ++idx)
 	{
@@ -256,28 +258,29 @@ bool Engine::PMCCheck()
 {
 	if (!enableBuilder)
 		return false;
-	return PathExists(PathConcat(project->ctrMapProjectDir, PMC_CHECK_PATH));
+	return PathExists(PathConcat(project->ctrMapProjectDir, PMC_CHECK_PATH), true);
 }
 
 bool Engine::PatchIsInstalled()
 {
-    // TODO: Workaround
-    return true;
 	if (!PMCCheck())
 		return false;
-	return PathExists(PathConcat(project->path, PATCH_INSTALLED_FILE));
+	return PathExists(PathConcat(project->path, PATCH_INSTALLED_FILE), true);
+}
+
+bool Engine::PW2BuilderCheck()
+{
+    if (!PathExists(BUILDER_DIR))
+        return false;
+    return PathExists(PathConcat(BUILDER_DIR, BUILDER_EXECUTABLE));
 }
 
 bool Engine::PW2CodeCheck()
 {
-// #if _DEBUG
-	return true;
-// #endif
-	string patchPath = DEPLOY_PATCH_DIR;
-	if (!PathExists(patchPath))
+	if (!PathExists(PATCH_DIR))
 		return false;
 
-	return PathExists(PathConcat(patchPath, ".git"));
+	return PathExists(PathConcat(PATCH_DIR, ".git"));
 }
 
 void Engine::Quit(const string& msg)
@@ -660,6 +663,9 @@ bool Engine::LoadEngine()
 {
 	Log(INFO, "Loading engine");
 
+    if (!PathExists(TOOLS_DIR))
+        CreateFolder(TOOLS_DIR);
+
 	// Only enable the Code Injection for sopported game codebases
 	for (u32 codeIdx = 0; codeIdx < (u32)validGameCodes.size(); ++codeIdx)
 	{
@@ -721,7 +727,7 @@ bool Engine::LoadEngine()
 
 	Log(INFO, "    Setting up PW2Code");
 	string buildSettingsPath = PathConcat(project->path, PATCH_SETTINGS_FILE);
-	if (!PathExists(buildSettingsPath))
+	if (!PathExists(buildSettingsPath, true))
 		InstallPatch(buildSettingsPath);
 
 	Log(INFO, "    Creating modules");
@@ -802,28 +808,60 @@ bool Engine::ReloadData()
 	return true;
 }
 
+void LaunchCommand(const string& command)
+{
+    string buildScript;
+#ifdef _WIN32
+	buildScript = "@ECHO OFF\n";
+	buildScript += command;
+	buildScript += "\nPAUSE";
+#else
+    buildScript = "#!/bin/bash\n";
+    buildScript += command;
+    buildScript += "\necho \"Press Enter to exit\"\n";
+    buildScript += "read";
+#endif
+
+	FileStream fileStream;
+	LoadEmptyFileStream(fileStream);
+	FileStreamBufferWriteBack(fileStream, (u8*)buildScript.c_str(), (u32)buildScript.size());
+	SaveFileStream(fileStream, TEMP_CMD);
+	ReleaseFileStream(fileStream);
+
+    SCRIPT_RUN(GetAbsolutePath(TEMP_CMD));
+}
+
+void Engine::CompileBuilder()
+{
+	string path = GetAbsolutePath(BUILDER_DIR);
+
+	string command = "cd ";
+	command += PATH_FORMAT(path) + '\n';
+	command += "g++ ";
+	command += BUILDER_SOURCE;
+	command += " -o ";
+    command += BUILDER_EXECUTABLE;
+    command += " -std=c++20";
+
+    LaunchCommand(command);
+}
+
 void Engine::LoadPatchSettings()
 {
-	string patchSettingsPath = DEPLOY_PATCH_DIR;
-	if (!PathExists(patchSettingsPath))
-		patchSettingsPath = DEV_PATCH_DIR;
-
-	patchSettingsPath = PathConcat(patchSettingsPath, "settings.h");
+	string patchSettingsPath = PathConcat(PATCH_DIR, "settings.h");
+    patchSettingsPath = GetAbsolutePath(patchSettingsPath);
 	LoadKlang(patchSettings, patchSettingsPath);
 }
 
 void Engine::InstallPatch(string settingsPath)
 {
-	string toolsDir = DEPLOY_TOOLS_DIR;
-	if (!PathExists(toolsDir))
-		toolsDir = DEV_TOOLS_DIR;
-
+#ifdef _WIN32
 	string buildSettings = "SET PROJECT_DIR=";
 	buildSettings += project->ctrMapProjectDir + PATH_SEPARATOR;
 	buildSettings += '\n';
 
 	buildSettings += "SET CTRMAP_DIR=";
-	buildSettings += toolsDir + PATH_SEPARATOR;
+	buildSettings += TOOLS_DIR + PATH_SEPARATOR;
 	buildSettings += '\n';
 
 	buildSettings += "SET ARM_NONE_EABI_DIR=";
@@ -831,6 +869,20 @@ void Engine::InstallPatch(string settingsPath)
 	buildSettings += '\n';
 
 	buildSettings += "SET JAVA_DIR=";
+#else
+	string buildSettings = "PROJECT_DIR=";
+	buildSettings += project->ctrMapProjectDir + PATH_SEPARATOR;
+	buildSettings += '\n';
+
+	buildSettings += "CTRMAP_DIR=";
+	buildSettings += GetAbsolutePath(TOOLS_DIR + PATH_SEPARATOR);
+	buildSettings += '\n';
+
+	buildSettings += "ARM_NONE_EABI_DIR=";
+	buildSettings += '\n';
+
+	buildSettings += "JAVA_DIR=";
+#endif
 
 	FileStream file;
 	LoadEmptyFileStream(file);
@@ -840,97 +892,62 @@ void Engine::InstallPatch(string settingsPath)
 	SaveFileStream(file, settingsPath);
 }
 
-string GetBuilderPath()
-{
-	string builderPath = DEPLOY_BUILDER_DIR;
-	if (PathExists(builderPath))
-		return builderPath;
-
-	builderPath = DEV_BUILDER_DIR;
-	builderPath = PathConcat(builderPath, "x64");
-	builderPath = PathConcat(builderPath, "Release");
-	return builderPath;
-}
-
 void Engine::BuildPatch()
 {
-	string builderPath = GetBuilderPath();
-	string patchPath = DEPLOY_PATCH_DIR;
-	if (!PathExists(patchPath))
-		patchPath = DEV_PATCH_DIR;
+	string builderPath = GetAbsolutePath(BUILDER_DIR);
+	string patchPath = GetAbsolutePath(PATCH_DIR);
+    string projectPath = GetAbsolutePath(project->path, true);
 
-	string command = PATH_FORMAT(PathConcat(builderPath, PATCH_BUILDER_FILE)) + " ";
-	command += "-rebuild ";
-	command += PATH_FORMAT(patchPath) + " ";
-	command += "-whitelist-all ";
-	command += "-custom-build ";
-	command += PATH_FORMAT(project->path) + " ";
-	command += "-pause";
+    string command = PATH_FORMAT(PathConcat(builderPath, BUILDER_EXECUTABLE));
+	command += " --rebuild ";
+	command += PATH_FORMAT(patchPath);
+	command += " --whitelist-all ";
+	command += "--custom-build ";
+	command += PATH_FORMAT(projectPath);
 
-	system(PATH_FORMAT(command).c_str());
+    LaunchCommand(command);
 }
 
 void Engine::UninstallPatch()
 {
-	string builderPath = GetBuilderPath();
-	string patchPath = DEPLOY_PATCH_DIR;
-	if (!PathExists(patchPath))
-		patchPath = DEV_PATCH_DIR;
+	string builderPath = GetAbsolutePath(BUILDER_DIR);
+	string patchPath = GetAbsolutePath(PATCH_DIR);
+    string projectPath = GetAbsolutePath(project->path, true);
 
-	string command = PATH_FORMAT(PathConcat(builderPath, "PW2Builder.exe")) + " ";
-	command += "-uninstall ";
+	string command = PATH_FORMAT(PathConcat(builderPath, BUILDER_EXECUTABLE)) + " ";
+	command += "--uninstall ";
 	command += PATH_FORMAT(patchPath) + " ";
-	command += "-custom-build ";
-	command += PATH_FORMAT(project->path) + " ";
-	command += "-keep-settings ";
-	command += "-pause";
+	command += "--custom-build ";
+	command += PATH_FORMAT(projectPath) + " ";
+	command += "--keep-settings ";
+	command += "--pause";
 
 	system(PATH_FORMAT(command).c_str());
 }
 
-void LaunchCommand(const string& command)
+void Engine::DownloadRepo(const string& path, const string& repo)
 {
-	string buildScript = "@ECHO OFF\n";
-	buildScript += command;
-	buildScript += "\nPAUSE";
-
-	FileStream fileStream;
-	LoadEmptyFileStream(fileStream);
-	FileStreamBufferWriteBack(fileStream, (u8*)buildScript.c_str(), (u32)buildScript.size());
-	SaveFileStream(fileStream, TEMP_CMD);
-	ReleaseFileStream(fileStream);
-
-	system(TEMP_CMD);
-}
-
-void Engine::DownloadPW2Code()
-{
-	string patchPath = DEPLOY_PATCH_DIR;
+	string repoPath = GetAbsolutePath(path);
 
 	string command = "git clone --recursive ";
-	command += PW2CODE_LINK;
-	command += " " + PATH_FORMAT(patchPath);
+	command += GITHUB_LINK;
+    command += repo;
+	command += " " + PATH_FORMAT(repoPath);
 
 	LaunchCommand(command);
-
-	LoadPatchSettings();
 }
 
-void Engine::UpdatePW2Code()
+void Engine::UpdateRepo(const string& path)
 {
-	string patchPath = DEPLOY_PATCH_DIR;
-	if (!PathExists(patchPath))
-		return;
+	string repoPath = GetAbsolutePath(path);
 
 	string command = "cd ";
-	command += PATH_FORMAT(patchPath) + '\n';
+	command += PATH_FORMAT(repoPath) + '\n';
 	command += "git fetch origin";
 	command += '\n';
 	command += "git reset --hard origin/main";
 
 	LaunchCommand(command);
-
-	LoadPatchSettings();
 }
 
 void PatchSetting(KlangVar& var, bool isChild)
@@ -954,7 +971,7 @@ void Engine::MenuBar()
 	{
 		if (ImGui::BeginMenu("Project"))
 		{
-			ImGui::BeginDisabled(!UsavedData());
+			ImGui::BeginDisabled(!UnsavedData());
 			if (ImGui::MenuItem("Save", "Ctrl+S"))
 				Save();
 			ImGui::EndDisabled();
@@ -995,41 +1012,67 @@ void Engine::MenuBar()
 		ImGui::BeginDisabled(!enableBuilder || !PMCCheck());
 		if (ImGui::BeginMenu("Patcher"))
 		{
-			if (!PW2CodeCheck())
-			{
-				if (ImGui::MenuItem("Download PW2Code"))
-					DownloadPW2Code();
-			}
-			else
-			{
+#ifndef _WIN32
+            if (!PW2BuilderCheck())
+            {
+                if (ImGui::MenuItem("Download PW2Builder"))
+                {
+                    DownloadRepo(BUILDER_DIR, PW2BUILDER_LINK_PATH);
+                    CompileBuilder();
+                }
+            }
+            else
+            {
+                if (ImGui::MenuItem("Update PW2Builder"))
+                {
+                    UpdateRepo(BUILDER_DIR);
+                    CompileBuilder();
+                }
+#endif
+                if (!PW2CodeCheck())
+                {
+                    if (ImGui::MenuItem("Download PW2Code"))
+                    {
+                        DownloadRepo(PATCH_DIR, PW2CODE_LINK_PATH);
+                        LoadPatchSettings();
+                    }
+                }
+                else
+                {
 
-				if (ImGui::MenuItem("Update PW2Code"))
-					UpdatePW2Code();
+                    if (ImGui::MenuItem("Update PW2Code"))
+                    {
+                        UpdateRepo(PATCH_DIR);
+                        LoadPatchSettings();
+                    }
 
-				if (ImGui::MenuItem("Options"))
-					patcherOptions = !patcherOptions;
+                    if (ImGui::MenuItem("Options"))
+                        patcherOptions = !patcherOptions;
 
-				bool patchInstalled = PatchIsInstalled();
+                    bool patchInstalled = PatchIsInstalled();
 
-				string buildText = "Save + Build";
-				if (patchInstalled)
-					buildText = "Save + Rebuild";
-				if (ImGui::MenuItem(buildText.c_str()))
-				{
-					Save();
-					BuildPatch();
-					ReloadData();
-				}
+                    string buildText = "Save + Build";
+                    if (patchInstalled)
+                        buildText = "Save + Rebuild";
+                    if (ImGui::MenuItem(buildText.c_str()))
+                    {
+                        Save();
+                        BuildPatch();
+                        ReloadData();
+                    }
 
-				ImGui::BeginDisabled(!patchInstalled);
-				if (ImGui::MenuItem("Save + Uninstall"))
-				{
-					Save();
-					UninstallPatch();
-					ReloadData();
-				}
-				ImGui::EndDisabled();
-			}
+                    ImGui::BeginDisabled(!patchInstalled);
+                    if (ImGui::MenuItem("Save + Uninstall"))
+                    {
+                        Save();
+                        UninstallPatch();
+                        ReloadData();
+                    }
+                    ImGui::EndDisabled();
+                }
+#ifndef _WIN32
+            }
+#endif
 			ImGui::EndMenu();
 		}
 		ImGui::EndDisabled();

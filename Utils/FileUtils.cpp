@@ -6,33 +6,43 @@
 #include "Utils/FileUtils.h"
 #include "FileUtils.h"
 
-bool PathExists(const string& path)
+// Too lazy rn to make this good
+string workingDir = "";
+#define REAL_PATH(path) (absolute ? path : PathConcat(workingDir, path))
+
+void SetWorkingDirectory(const string& path)
 {
-	return filesystem::exists(path);
+    workingDir = GetAbsolutePath(path, true);
+    workingDir = RemoveFileFromPath(workingDir);
 }
 
-bool IsFilePath(const string& path)
+bool PathExists(const string& path, bool absolute)
 {
-	return !filesystem::is_directory(path);
+	return filesystem::exists(REAL_PATH(path));
 }
 
-string GetAbsolutePath(const string& path)
+bool IsFilePath(const string& path, bool absolute)
 {
+	return !filesystem::is_directory(REAL_PATH(path));
+}
+
+string GetAbsolutePath(const string& path, bool absolute)
+{
+    if (absolute == false) {
+        return REAL_PATH(path);
+    }
 	std::error_code ec;
-	filesystem::path absolute = filesystem::absolute(path, ec);
-	if (absolute == filesystem::path())
+	filesystem::path absPath = filesystem::absolute(path, ec);
+	if (absPath == filesystem::path())
 	{
 		Log(CRITICAL, "Error getting absolute path %s (%s)", path.c_str(), ec.message().c_str());
 		return string();
 	}
-	return absolute.u8string();
+	return absPath.u8string();
 }
 
 string GetFileExtension(const string& path)
 {
-	if (!IsFilePath(path))
-		return string();
-
 	size_t start = path.find_last_of('.');
 	if (start == string::npos)
 		return string();
@@ -41,10 +51,10 @@ string GetFileExtension(const string& path)
 	return path.substr(start, path.length() - start);
 }
 
-bool CreateFile(const string& path)
+bool CreateFile(const string& path, bool absolute)
 {
-	string dirPath = RemoveFileFromPath(path);
-	if (!PathExists(dirPath))
+	string dirPath = RemoveFileFromPath(REAL_PATH(path));
+	if (!PathExists(dirPath, true))
 		CreateFolder(dirPath);
 
 	FILE* file = fopen(path.c_str(), "w");
@@ -55,10 +65,10 @@ bool CreateFile(const string& path)
 	return true;
 }
 
-bool RemoveFile(const string& path)
+bool RemoveFile(const string& path, bool absolute)
 {
 	std::error_code ec;
-	if (!filesystem::remove(path, ec))
+	if (!filesystem::remove(REAL_PATH(path), ec))
 	{
 		Log(CRITICAL, "Error removing file %s (%s)", path.c_str(), ec.message().c_str());
 		return false;
@@ -66,17 +76,20 @@ bool RemoveFile(const string& path)
 	return true;
 }
 
-bool CopyFile(const string& path, const string& copyPath)
+bool CopyFile(const string& path, const string& copyPath, bool absolute)
 {
-	if (!PathExists(path))
+    string realPath = REAL_PATH(path);
+    string realCpyPath = REAL_PATH(copyPath);
+
+	if (!PathExists(realPath, true))
 		return false;
 
-	string dirPath = RemoveFileFromPath(copyPath);
-	if (!PathExists(dirPath))
-		CreateFolder(dirPath);
+	string dirPath = RemoveFileFromPath(realCpyPath);
+	if (!PathExists(dirPath, true))
+		CreateFolder(dirPath, true);
 
 	std::error_code ec;
-	if (!filesystem::copy_file(path, copyPath, filesystem::copy_options::overwrite_existing, ec))
+	if (!filesystem::copy_file(realPath, realCpyPath, filesystem::copy_options::overwrite_existing, ec))
 	{
 		Log(CRITICAL, "Error copying file %s (%s)", path.c_str(), ec.message().c_str());
 		return false;
@@ -84,10 +97,10 @@ bool CopyFile(const string& path, const string& copyPath)
 	return true;
 }
 
-bool CreateFolder(const string& path)
+bool CreateFolder(const string& path, bool absolute)
 {
 	std::error_code ec;
-	if (!filesystem::create_directories(path, ec))
+	if (!filesystem::create_directories(REAL_PATH(path), ec))
 	{
 		Log(CRITICAL, "Error creating directory %s (%s)", path.c_str(), ec.message().c_str());
 		return false;
@@ -95,29 +108,31 @@ bool CreateFolder(const string& path)
 	return true;
 }
 
-int RemoveFolder(const string& path)
+int RemoveFolder(const string& path, bool absolute)
 {
 	std::error_code ec;
-	int output = (u32)filesystem::remove_all(path, ec);
+	int output = (u32)filesystem::remove_all(REAL_PATH(path), ec);
 	if (output == -1)
 		Log(CRITICAL, "Error removing folder %s (%s)", path.c_str(), ec.message().c_str());
 	return output;
 }
 
-vector<string> GetFolderElementList(const string& path)
+vector<string> GetFolderElementList(const string& path, bool absolute)
 {
+    string realPath = REAL_PATH(path);
+
 	vector<string> folderList;
-	if (IsFilePath(path))
+	if (IsFilePath(realPath, true))
 		return folderList;
 
-	for (const filesystem::directory_entry& entry : filesystem::directory_iterator(path))
+	for (const filesystem::directory_entry& entry : filesystem::directory_iterator(realPath))
 	{
-		string path = entry.path().u8string();
-		NormalizePathSeparator(path);
+		string entryPath = entry.path().u8string();
+		NormalizePathSeparator(entryPath);
 
-		path = GetFileFromPath(path, 0);
+		entryPath = GetFileFromPath(entryPath);
 
-		folderList.push_back(path);
+		folderList.push_back(entryPath);
 	}
 
 	return folderList;
@@ -147,11 +162,8 @@ string RemoveFileFromPath(const string& path)
 	return path.substr(0, lastSlash);
 }
 
-string GetFileFromPath(const string& path, bool checkFile)
+string GetFileFromPath(const string& path)
 {
-	if (checkFile && !IsFilePath(path))
-		return string();
-
 	size_t lastSlash = path.find_last_of(PATH_SEPARATOR);
 	if (lastSlash == string::npos)
 		return path;
@@ -169,7 +181,7 @@ string PathRemoveExtension(const string& path)
 
 string PathGetLastName(const string& path)
 {
-	string file = GetFileFromPath(path, false);
+	string file = GetFileFromPath(path);
 	if (file.empty())
 		return string();
 

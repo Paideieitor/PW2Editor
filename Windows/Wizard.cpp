@@ -32,7 +32,7 @@ ReturnState Wizard::RenderGUI()
 
     if (!explorerPath.empty())
     {
-        Log(INFO, "Wizard Loading Project");
+        Log(INFO, "Wizard Loading Project at %s", explorerPath.c_str());
         switch (CreateProject(explorerPath))
         {
             case OK:
@@ -95,7 +95,7 @@ ReturnState Wizard::RenderGUI()
 			{
 				Log(INFO, "Wizard Deleteing Project!");
 				string projectPath = projectList.at(selectedIdx).path;
-				if (RemoveFolder(projectPath) != -1)
+				if (RemoveFolder(projectPath, true) != -1)
 					Log(INFO, "Wizard Deleted Project at %s!", projectPath.c_str());
 				else
 					Log(WARNING, "Unable to delete project %s", projectPath.c_str());
@@ -318,7 +318,7 @@ ReturnState Wizard::CreateProject(const string& path)
 
 				NormalizePathSeparator(project.romDir);
 
-				if (!PathExists(project.romDir))
+				if (!PathExists(project.romDir, true))
 				{
 					Log(WARNING, "ROM path (%s) does not exist", project.romDir.c_str());
 					fclose(ctrProjectFile);
@@ -356,9 +356,9 @@ ReturnState Wizard::CreateProject(const string& path)
 		fclose(headerFile);
 
 		project.path = PathConcat(project.ctrMapProjectDir, CTRMAP_PW2_DIR);
-		if (!PathExists(project.path))
+		if (!PathExists(project.path, true))
         {
-            if (!CreateFolder(project.path.c_str()))
+            if (!CreateFolder(project.path.c_str(), true))
             {
                 Log(WARNING, "Unable to create %s project folder", project.name.c_str());
                 return STOP;
@@ -368,7 +368,7 @@ ReturnState Wizard::CreateProject(const string& path)
         if (LoadProjectSettings(project, project.path) != OK)
         {
             project.settingsPath = PathConcat(project.path, string(SETTINGS_NAME) + KLIN_TERMINATION);
-            if (!CreateFile(project.settingsPath))
+            if (!CreateFile(project.settingsPath, true))
             {
                 Log(WARNING, "Could not create project file (%s)", project.settingsPath.c_str());
                 return STOP;

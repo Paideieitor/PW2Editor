@@ -4,8 +4,10 @@
 #include "Windows/Wizard.h"
 #include "Windows/Engine.h"
 
-int main()
+int main(int argc, char* argv[])
 {
+    SetWorkingDirectory(argv[0]);
+
     CreateFolder("Logs");
 
 	Project project;
