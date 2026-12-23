@@ -26,11 +26,13 @@ string GetLogName()
 	if (logStr.empty())
 	{
 		time_t currentTime = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
-		logStr = "Logs";
+		logStr = GetAbsolutePath("Logs");
         logStr += PATH_SEPARATOR;
 #if TEMP_LOGS
         logStr += "temp.log";
-        RemoveFile(logStr);
+        FILE* file = fopen(logStr.c_str(), "w");
+        if (file)
+            fclose(file);
 #else
         logStr += to_string(currentTime) + ".log";
 #endif
@@ -51,7 +53,6 @@ void Log(LogLevel logLevel, const char* format, ...)
 	FILE* logFile = freopen(logName.c_str(), "a", stdout);
 	if (logFile == nullptr)
 	{
-		Log(CRITICAL, "Failed to log!");
 		return;
 	}
 	fseek(logFile, 0, SEEK_END);

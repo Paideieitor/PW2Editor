@@ -14,6 +14,10 @@ void Help()
 
 int main(int argc, char* argv[])
 {
+    SetWorkingDirectory(argv[0]);
+
+    CreateFolder("Logs");
+
     string imgPath, palPath, imgSavePath, palSavePath;
     u32 flags = 0;
 
@@ -27,22 +31,22 @@ int main(int argc, char* argv[])
         else if (strcmp(argv[arg], "-i") == 0)
         {
             ++arg;
-            imgPath = argv[arg];
+            imgPath = GetAbsolutePath(argv[arg], true);
         }
         else if (strcmp(argv[arg], "-p") == 0)
         {
             ++arg;
-            palPath = argv[arg];
+            palPath = GetAbsolutePath(argv[arg], true);
         }
         else if (strcmp(argv[arg], "-si") == 0)
         {
             ++arg;
-            imgSavePath = argv[arg];
+            imgSavePath = GetAbsolutePath(argv[arg], true);
         }
         else if (strcmp(argv[arg], "-sp") == 0)
         {
             ++arg;
-            palSavePath = argv[arg];
+            palSavePath = GetAbsolutePath(argv[arg], true);
         }
         else if (strcmp(argv[arg], "-f") == 0)
         {
@@ -50,8 +54,6 @@ int main(int argc, char* argv[])
             flags = stoi(argv[arg]);
         }
     }
-
-    CreateFolder("Logs");
 
     ReturnState state = OK;
 

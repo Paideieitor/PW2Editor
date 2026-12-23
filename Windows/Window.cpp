@@ -56,6 +56,11 @@ ReturnState Window::Init(int width, int height, const string& name, const string
 	io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
 	// io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
 
+    layoutFile = GetAbsolutePath("Layouts");
+    CreateFolder(layoutFile, true);
+    layoutFile = PathConcat(layoutFile, name) + ".ini";
+    io.IniFilename = layoutFile.c_str();
+
 	// Setup Dear ImGui style
 	ImGui::StyleColorsClassic();
 	//ImGui::StyleColorsDark();
@@ -73,7 +78,7 @@ ReturnState Window::Init(int width, int height, const string& name, const string
 	ImGui_ImplOpenGL3_Init("#version 330");
 
 	// The default font is MPLUSRounded1c-Bold
-	io.Fonts->AddFontFromFileTTF(font.c_str(), fontSize, nullptr, io.Fonts->GetGlyphRangesDefault());
+	io.Fonts->AddFontFromFileTTF(GetAbsolutePath(font).c_str(), fontSize, nullptr, io.Fonts->GetGlyphRangesDefault());
 	io.Fonts->Build();
 
 	this->width = width;

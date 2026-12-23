@@ -5,7 +5,7 @@
 
 using namespace std;
 
-#define WIZARD_NAME "PW2Editor Wizard"
+#define WIZARD_NAME "PW2Editor-Wizard"
 #define ENGINE_NAME "PW2Editor"
 #define TARGET_FPS 60
 

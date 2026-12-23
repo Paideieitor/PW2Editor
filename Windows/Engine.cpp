@@ -232,6 +232,34 @@ Engine::~Engine()
 	Log(INFO, "    Destroying success");
 }
 
+void LaunchCommand(const string& command, bool pause = true)
+{
+    string buildScript;
+#ifdef _WIN32
+	buildScript = "@ECHO OFF\n";
+	buildScript += command;
+    if (pause)
+        buildScript += "\nPAUSE";
+#else
+    buildScript = "#!/bin/bash\n";
+    buildScript += command;
+    if (pause)
+    {
+        buildScript += "\necho \"Press Enter to exit\"\n";
+        buildScript += "read";
+    }
+#endif
+
+	FileStream fileStream;
+	LoadEmptyFileStream(fileStream);
+	FileStreamBufferWriteBack(fileStream, (u8*)buildScript.c_str(), (u32)buildScript.size());
+    string tempCmd = GetAbsolutePath(TEMP_CMD);
+	SaveFileStream(fileStream, tempCmd, true);
+	ReleaseFileStream(fileStream);
+
+    SCRIPT_RUN(tempCmd);
+}
+
 bool Engine::UnsavedData()
 {
 	for (u32 idx = 0; idx < (u32)datas.size(); ++idx)
@@ -508,20 +536,20 @@ void Engine::DisplayImage(const string& narcDir, u32 imgFileIdx, u32 flags, u32 
     ImGui::Image(texture.texture, ImVec2(texture.width, texture.height));
     if (ImGui::Button(string("Edit##" + to_string(keyVar)).c_str()))
     {
-        string cmd = "./PW2Paint";
-        cmd += string(" -i ") + PathConcat("tmp", Cache<Image>::GenerateDataStr(narcDir, imgFileIdx));
-        cmd += string(" -p ") + PathConcat("tmp", Cache<Palette>::GenerateDataStr(narcDir, palFileIdx));
+        string command = GetAbsolutePath(PAINT_EXECUTABLE);
+        command += string(" -i ") + GetAbsolutePath(PathConcat("tmp", Cache<Image>::GenerateDataStr(narcDir, imgFileIdx)));
+        command += string(" -p ") + GetAbsolutePath(PathConcat("tmp", Cache<Palette>::GenerateDataStr(narcDir, palFileIdx)));
 
         string ctrPath = PathConcat(project->ctrMapProjectDir, CTRMAP_FILESYSTEM_DIR);
         ctrPath = PathConcat(ctrPath, narcDir);
         string imgPath = PathConcat(ctrPath, to_string(imgFileIdx));
         string palPath = PathConcat(ctrPath, to_string(palFileIdx));
-        cmd += string(" -si ") + imgPath;
-        cmd += string(" -sp ") + palPath;
+        command += string(" -si ") + imgPath;
+        command += string(" -sp ") + palPath;
 
-        cmd += string(" -f ") + to_string(flags);
+        command += string(" -f ") + to_string(flags);
 
-        system(cmd.c_str());
+        LaunchCommand(command, false);
     }
     ImGui::SameLine();
     if (ImGui::Button(string("Update##" + to_string(keyVar)).c_str()))
@@ -539,17 +567,11 @@ void Engine::DisplayImage(const string& narcDir, u32 imgFileIdx, u32 flags, u32 
         return;
 
     ImGui::Image(texture.texture, ImVec2(texture.width, texture.height));
-    if (ImGui::BeginItemTooltip())
-    {
-        if (ImGui::Button("Edit Image"))
-        {
-            string cmd = "./PW2Paint";
-            cmd += " -i " + narcDir + to_string(imgFileIdx);
-            cmd += " -p " + narcDir + to_string(palFileIdx);
-            cmd += " -f " + to_string(flags);
-        }
-        ImGui::EndTooltip();
-    }
+    // Tooltip when hovering over the object
+    // if (ImGui::BeginItemTooltip())
+    // {
+    //     ImGui::EndTooltip();
+    // }
 }
 
 void Engine::DisplayPokemonIcon(u32 pokemon, u32 form, u32 sex, bool full)
@@ -795,6 +817,8 @@ bool Engine::ReverseAction()
 
 bool Engine::ReloadData()
 {
+    Log(INFO, "Reloading Engine");
+    Log(DEBUG, "Reloading Engine");
 	if (!ClearEngine())
 	{
 		Quit(RELOAD_CLEAR_QUIT);
@@ -806,29 +830,6 @@ bool Engine::ReloadData()
 		return false;
 	}
 	return true;
-}
-
-void LaunchCommand(const string& command)
-{
-    string buildScript;
-#ifdef _WIN32
-	buildScript = "@ECHO OFF\n";
-	buildScript += command;
-	buildScript += "\nPAUSE";
-#else
-    buildScript = "#!/bin/bash\n";
-    buildScript += command;
-    buildScript += "\necho \"Press Enter to exit\"\n";
-    buildScript += "read";
-#endif
-
-	FileStream fileStream;
-	LoadEmptyFileStream(fileStream);
-	FileStreamBufferWriteBack(fileStream, (u8*)buildScript.c_str(), (u32)buildScript.size());
-	SaveFileStream(fileStream, TEMP_CMD);
-	ReleaseFileStream(fileStream);
-
-    SCRIPT_RUN(GetAbsolutePath(TEMP_CMD));
 }
 
 void Engine::CompileBuilder()
@@ -856,12 +857,14 @@ void Engine::LoadPatchSettings()
 void Engine::InstallPatch(string settingsPath)
 {
 #ifdef _WIN32
+    string toolsDir = GetAbsolutePath(TOOLS_DIR);
+    
 	string buildSettings = "SET PROJECT_DIR=";
 	buildSettings += project->ctrMapProjectDir + PATH_SEPARATOR;
 	buildSettings += '\n';
 
 	buildSettings += "SET CTRMAP_DIR=";
-	buildSettings += TOOLS_DIR + PATH_SEPARATOR;
+	buildSettings += toolsDir + PATH_SEPARATOR;
 	buildSettings += '\n';
 
 	buildSettings += "SET ARM_NONE_EABI_DIR=";
@@ -875,7 +878,7 @@ void Engine::InstallPatch(string settingsPath)
 	buildSettings += '\n';
 
 	buildSettings += "CTRMAP_DIR=";
-	buildSettings += GetAbsolutePath(TOOLS_DIR + PATH_SEPARATOR);
+	buildSettings += GetAbsolutePath(TOOLS_DIR) + PATH_SEPARATOR;
 	buildSettings += '\n';
 
 	buildSettings += "ARM_NONE_EABI_DIR=";
@@ -889,7 +892,7 @@ void Engine::InstallPatch(string settingsPath)
 
 	FileStreamBufferWriteBack(file, (u8*)buildSettings.c_str(), (u32)buildSettings.size());
 
-	SaveFileStream(file, settingsPath);
+	SaveFileStream(file, settingsPath, true);
 }
 
 void Engine::BuildPatch()
@@ -901,8 +904,7 @@ void Engine::BuildPatch()
     string command = PATH_FORMAT(PathConcat(builderPath, BUILDER_EXECUTABLE));
 	command += " --rebuild ";
 	command += PATH_FORMAT(patchPath);
-	command += " --whitelist-all ";
-	command += "--custom-build ";
+	command += " --whitelist-all --custom-build ";
 	command += PATH_FORMAT(projectPath);
 
     LaunchCommand(command);
@@ -914,15 +916,14 @@ void Engine::UninstallPatch()
 	string patchPath = GetAbsolutePath(PATCH_DIR);
     string projectPath = GetAbsolutePath(project->path, true);
 
-	string command = PATH_FORMAT(PathConcat(builderPath, BUILDER_EXECUTABLE)) + " ";
-	command += "--uninstall ";
-	command += PATH_FORMAT(patchPath) + " ";
-	command += "--custom-build ";
-	command += PATH_FORMAT(projectPath) + " ";
-	command += "--keep-settings ";
-	command += "--pause";
+	string command = PATH_FORMAT(PathConcat(builderPath, BUILDER_EXECUTABLE));
+	command += " --uninstall ";
+	command += PATH_FORMAT(patchPath);
+	command += " --custom-build ";
+	command += PATH_FORMAT(projectPath);
+	command += " --keep-settings";
 
-	system(PATH_FORMAT(command).c_str());
+    LaunchCommand(command);
 }
 
 void Engine::DownloadRepo(const string& path, const string& repo)

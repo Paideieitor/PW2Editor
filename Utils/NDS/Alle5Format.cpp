@@ -248,7 +248,7 @@ bool LoadAlle5Data(const FileStream& fileStream, vector<string>& lines)
 bool LoadAlle5File(const string& path, vector<string>& lines)
 {
     FileStream fileStream;
-    if (!LoadFileStream(fileStream, path))
+    if (!LoadFileStream(fileStream, path, true))
         return false;
 
     bool output = LoadAlle5Data(fileStream, lines);
@@ -396,7 +396,7 @@ bool SaveAlle5File(const string& path, const vector<string>& lines)
     FileStreamReplace<u32>(fileStream, 4, fileStream.length - 16);
     FileStreamReplace<u32>(fileStream, 16, fileStream.length - 16);
 
-    SaveFileStream(fileStream, path);
+    SaveFileStream(fileStream, path, true);
 
     ReleaseFileStream(fileStream);
     return true;

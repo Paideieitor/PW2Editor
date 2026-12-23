@@ -9,6 +9,8 @@
 
 #include "Globals.h"
 
+#include "System.h"
+
 template<class T>
 struct CacheEntry
 {
@@ -26,7 +28,7 @@ public:
         memset(&nullEntry.data, 0, sizeof(T)); 
     }
     virtual ~Cache() {} 
-
+    
     T& Get(string keyStr, u64 keyVar, ...)
     {
         va_list argsGen, argsLoad;
@@ -44,7 +46,7 @@ public:
             CacheEntry<T> newEntry;
 
             if (!LoadEntry(newEntry.data, newEntry.str, keyStr, keyVar, argsLoad))
-                return nullEntry.data;
+                newEntry = nullEntry;
 
             log.push_back("Load: " + key);
             cache[key] = newEntry;
@@ -97,7 +99,10 @@ public:
             UnloadEntry((*itr).second.data, (*itr).second.str);
             log.push_back("Unload: " + (*itr).first);
         }
-
+        
+        currRequest = 0;
+        cache.clear();
+        log.clear();
     }
 
     static string GenerateDataStr(string keyStr, u32 keyVar)

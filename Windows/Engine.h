@@ -191,8 +191,10 @@ private:
 #define BUILDER_SOURCE "Builder.cpp"
 #ifdef _WIN32
 #define BUILDER_EXECUTABLE "PW2Builder.exe"
+#define PAINT_EXECUTABLE "PW2Paint.exe"
 #else
-#define BUILDER_EXECUTABLE "PW2Builder"
+#define BUILDER_EXECUTABLE "./PW2Builder"
+#define PAINT_EXECUTABLE "./PW2Paint"
 #endif
 
 #define PATCH_SETTINGS_FILE (string("Builder") + PATH_SEPARATOR + "buildSettings.txt")

@@ -282,7 +282,7 @@ void Data::Save(Project* project)
 			}
 
 			string savePath = PathConcat(PathConcat(project->ctrMapProjectDir, CTRMAP_FILESYSTEM_DIR), PathConcat(section.storedDir, to_string(saveIdx)));
-			SaveFileStream(fileStream, savePath);
+			SaveFileStream(fileStream, savePath, true);
 			ReleaseFileStream(fileStream);
 		}
 		else
@@ -308,7 +308,7 @@ void Data::Save(Project* project)
 				}
 
 				string savePath = PathConcat(PathConcat(project->ctrMapProjectDir, CTRMAP_FILESYSTEM_DIR), PathConcat(section.storedDir, to_string(saveIdx)));
-				SaveFileStream(fileStream, savePath);
+				SaveFileStream(fileStream, savePath, true);
 				ReleaseFileStream(fileStream);
 			}
 		}

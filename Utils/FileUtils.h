@@ -70,9 +70,9 @@ struct FileStream
 // Load an empty file stream (this MUST be released with "ReleaseFileStream")
 bool LoadEmptyFileStream(FileStream& stream);
 // Load a file into a file stream (this MUST be released with "ReleaseFileStream")
-bool LoadFileStream(FileStream& stream, const string& path);
+bool LoadFileStream(FileStream& stream, const string& path, bool absolute = false);
 // Save a file stream to a file
-bool SaveFileStream(const FileStream& stream, const string& path);
+bool SaveFileStream(const FileStream& stream, const string& path, bool absolute = false);
 // Free file data of a file stream
 void ReleaseFileStream(FileStream& stream);
 

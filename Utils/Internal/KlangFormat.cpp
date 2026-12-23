@@ -91,7 +91,7 @@ bool KlangVar::SetValue(int value)
 	}
 	fclose(klangFile);
 
-	return SaveFileStream(fileStream, this->path.c_str());
+	return SaveFileStream(fileStream, this->path.c_str(), true);
 }
 
 bool Klang::Load(Klang& klang, const string& path)

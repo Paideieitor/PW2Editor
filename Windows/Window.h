@@ -56,6 +56,7 @@ private:
     string exploreTask;
     bool onlyFolders;
     string fileExt;
+    string layoutFile;
 };
 
 #endif // _WINDOW_H

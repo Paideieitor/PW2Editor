@@ -110,7 +110,7 @@ ReturnState Wizard::RenderGUI()
 			UpdateProjectListOrderDelete(selectedIdx);
 			showDeleteMessage = false;
 
-			SetProjectPaths(PROJECTS_PATH);
+            SetProjectPaths(PROJECTS_PATH);
 		}
 
 		ImGui::SameLine();
@@ -150,7 +150,7 @@ vector<string> Wizard::GetProjectPaths(const string& path)
 {
 	vector<string> projectPaths;
 
-	FILE* file = fopen(path.c_str(), "r");
+	FILE* file = fopen(GetAbsolutePath(path).c_str(), "r");
 	if (file)
 	{
 		char line[1024];
@@ -171,7 +171,7 @@ vector<string> Wizard::GetProjectPaths(const string& path)
 
 void Wizard::SetProjectPaths(const string& path)
 {
-	FILE* file = fopen(path.c_str(), "w");
+	FILE* file = fopen(GetAbsolutePath(path).c_str(), "w");
 	if (file)
 	{
 		for (u32 idx = 0; idx < (u32)projectList.size(); ++idx)

@@ -32,7 +32,7 @@ Paint::Paint(string imgPath, string palPath, string imgSavePath, string palSaveP
                 else
                 {
                     FileStream imgStream;
-                    LoadFileStream(imgStream, imgPath);
+                    LoadFileStream(imgStream, imgPath, true);
                     LoadIMGY(imgStream, image);
                     ReleaseFileStream(imgStream);
                 }
@@ -46,7 +46,7 @@ Paint::Paint(string imgPath, string palPath, string imgSavePath, string palSaveP
                 else
                 {
                     FileStream palStream;
-                    LoadFileStream(palStream, palPath);
+                    LoadFileStream(palStream, palPath, true);
                     LoadPALY(palStream, palette);
 
                     ReleaseFileStream(palStream);
@@ -56,12 +56,12 @@ Paint::Paint(string imgPath, string palPath, string imgSavePath, string palSaveP
         case EDITOR_MODE:
             {
                 FileStream imgStream;
-                LoadFileStream(imgStream, imgPath);
+                LoadFileStream(imgStream, imgPath, true);
                 LoadNCGR(imgStream, image, flags);
                 ReleaseFileStream(imgStream);
 
                 FileStream palStream;
-                LoadFileStream(palStream, palPath);
+                LoadFileStream(palStream, palPath, true);
                 LoadNCLR(palStream, palette);
                 ReleaseFileStream(palStream);
 
@@ -377,10 +377,10 @@ void Paint::SaveAll()
             break;
     }
 
-    SaveFileStream(imgStream, imgSavePath);
+    SaveFileStream(imgStream, imgSavePath, true);
     ReleaseFileStream(imgStream);
 
-    SaveFileStream(palStream, palSavePath);
+    SaveFileStream(palStream, palSavePath, true);
     ReleaseFileStream(palStream);
 }
 

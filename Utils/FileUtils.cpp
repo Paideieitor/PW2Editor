@@ -231,7 +231,7 @@ bool LoadEmptyFileStream(FileStream& stream)
 	return true;
 }
 
-bool LoadFileStream(FileStream& stream, const string& path)
+bool LoadFileStream(FileStream& stream, const string& path, bool absolute)
 {
 	stream.length = (u32)filesystem::file_size(path);
 	if (!stream.length)
@@ -240,7 +240,7 @@ bool LoadFileStream(FileStream& stream, const string& path)
 		return false;
 	}
 
-	FILE* file = fopen(path.c_str(), "rb");
+	FILE* file = fopen(GetAbsolutePath(path, absolute).c_str(), "rb");
 	if (!file)
 	{
 		Log(WARNING, "Couldn't open file %s", path.c_str());
@@ -266,13 +266,13 @@ bool LoadFileStream(FileStream& stream, const string& path)
 	return true;
 }
 
-bool SaveFileStream(const FileStream& stream, const string& path)
+bool SaveFileStream(const FileStream& stream, const string& path, bool absolute)
 {
 	string dirPath = RemoveFileFromPath(path);
-	if (!PathExists(dirPath))
-		CreateFolder(dirPath);
+	if (!PathExists(dirPath, absolute))
+		CreateFolder(dirPath, absolute);
 
-	FILE* file = fopen(path.c_str(), "wb");
+	FILE* file = fopen(GetAbsolutePath(path, absolute).c_str(), "wb");
 	if (!file)
 	{
 		Log(WARNING, "Couldn't open file %s", path.c_str());

@@ -209,14 +209,14 @@ void ExtractFileFromNarc(const Narc& narc, u16 fileID, const FileStream& fileStr
 	LoadEmptyFileStream(subStream);
 
 	FileStreamBufferWriteBack(subStream, FileStreamGetDataPtr(fileStream, offset), bufferSize);
-	SaveFileStream(subStream, savePath + PATH_SEPARATOR + to_string(fileID));
+	SaveFileStream(subStream, savePath + PATH_SEPARATOR + to_string(fileID), true);
 	ReleaseFileStream(subStream);
 }
 
 int NarcUnpack(const string& path, const string& savePath)
 {
 	FileStream fileStream;
-	if (!LoadFileStream(fileStream, path))
+	if (!LoadFileStream(fileStream, path, true))
 		return -1;
 
 	Narc narc;
@@ -236,7 +236,7 @@ int NarcUnpack(const string& path, const string& savePath)
 int NarcUnpackSingle(const string& path, const string& savePath, u16 fileID)
 {
 	FileStream fileStream;
-	if (!LoadFileStream(fileStream, path))
+	if (!LoadFileStream(fileStream, path, true))
 		return -1;
 
 	Narc narc;
@@ -262,7 +262,7 @@ int NarcUnpackSingle(const string& path, const string& savePath, u16 fileID)
 int NarcUnpackBundle(const string& path, const string& savePath, const vector<u16>& fileIDs)
 {
 	FileStream fileStream;
-	if (!LoadFileStream(fileStream, path))
+	if (!LoadFileStream(fileStream, path, true))
 		return -1;
 
 	Narc narc;
@@ -292,7 +292,7 @@ int NarcUnpackBundle(const string& path, const string& savePath, const vector<u1
 int NarcUnpackExclude(const string& path, const string& savePath, const vector<u16>& excludeIDs)
 {
 	FileStream fileStream;
-	if (!LoadFileStream(fileStream, path))
+	if (!LoadFileStream(fileStream, path, true))
 		return -1;
 
 	Narc narc;
@@ -334,7 +334,7 @@ FileStream NarcUnpackSingleToMemory(const string& path, u32 fileIdx)
 	Log(INFO, "Processing NARC %s", path.c_str());
 
 	FileStream fileStream;
-	if (!LoadFileStream(fileStream, path))
+	if (!LoadFileStream(fileStream, path, true))
 	{
 		Log(WARNING, "    Unable to load FileStream");
 		return FileStream();
@@ -404,7 +404,7 @@ FileStream GetFileFromNARCDirectory(const string& narcDir, u32 fileIdx)
 	}
 
 	FileStream output;
-	if (!LoadFileStream(output, filePath))
+	if (!LoadFileStream(output, filePath, true))
 	{
 		Log(CRITICAL, "   NARC file couldn't be loaded");
 		return FileStream();
@@ -420,7 +420,7 @@ FileStream GetFileFromNARCFileSystem(const string& filesystem, const string& nar
 	Log(INFO, "Loading file %d in NARC %s", fileIdx, fullNarcPath.c_str());
 	if (!PathExists(fullNarcPath, true))
 	{
-		Log(WARNING, "   NARC doesn't exist");
+		Log(WARNING, "   NARC doesn't exist: %s", fullNarcPath.c_str());
 		return FileStream();
 	}
 
