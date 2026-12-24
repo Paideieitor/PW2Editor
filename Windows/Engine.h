@@ -197,17 +197,17 @@ private:
 #define PAINT_EXECUTABLE "./PW2Paint"
 #endif
 
-#define PATCH_SETTINGS_FILE (string("Builder") + PATH_SEPARATOR + "buildSettings.txt")
-#define PATCH_INSTALLED_FILE (string("Builder") + PATH_SEPARATOR + "install.log")
+#define PATCH_SETTINGS_FILE PathConcat("Builder", "buildSettings.txt")
+#define PATCH_INSTALLED_FILE PathConcat("Builder", "install.log")
 
 #define CONSTRUCTOR_LOAD_QUIT "Engine could not load"
 #define RELOAD_CLEAR_QUIT "Failed to clear data"
 #define RELOAD_LOAD_QUIT "Failed to load data"
 
 #ifdef _WIN32
-#define TEMP_CMD "temp.bat"
+#define TMP_CMD "tmp.bat"
 #else
-#define TEMP_CMD "./temp.sh"
+#define TMP_CMD "./tmp.sh"
 #endif
 
 #endif // _ENGINE_H

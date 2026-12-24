@@ -253,11 +253,11 @@ void LaunchCommand(const string& command, bool pause = true)
 	FileStream fileStream;
 	LoadEmptyFileStream(fileStream);
 	FileStreamBufferWriteBack(fileStream, (u8*)buildScript.c_str(), (u32)buildScript.size());
-    string tempCmd = GetAbsolutePath(TEMP_CMD);
-	SaveFileStream(fileStream, tempCmd, true);
+    string tmpCmd = GetAbsolutePath(TMP_CMD);
+	SaveFileStream(fileStream, tmpCmd, true);
 	ReleaseFileStream(fileStream);
 
-    SCRIPT_RUN(tempCmd);
+    SCRIPT_RUN(tmpCmd);
 }
 
 bool Engine::UnsavedData()

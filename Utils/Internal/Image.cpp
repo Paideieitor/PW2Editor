@@ -24,13 +24,14 @@ void Image::To8Bits()
 	for (u32 i = 0; i < size; ++i)
 	{
 		u8 byte = data[i];// (m_bytes[i + 1] << 4);
-#ifdef _WIN32
-		buffer[(i * 2) + 1] = byte & 0x0F;
-		buffer[(i * 2)] = (byte & 0xF0) >> 4;
-#else
+// If Images break on native Windows uncomment this
+// #ifdef _WIN32
+// 		buffer[(i * 2) + 1] = byte & 0x0F;
+// 		buffer[(i * 2)] = (byte & 0xF0) >> 4;
+// #else
 		buffer[(i * 2)] = byte & 0x0F;
 		buffer[(i * 2) + 1] = (byte & 0xF0) >> 4;
-#endif
+// #endif
 	}
 
     if (data) { delete[] data; data = nullptr; }
@@ -53,11 +54,12 @@ void Image::To4Bits()
         u8 b1 = data[i];
         u8 b2 = data[i + 1];
 
-#ifdef _WIN32
-        buffer[i / 2] = ((b1 << 4) & 0xF0) + (b2 & 0x0F);
-#else
+// If Images break on native Windows uncomment this
+// #ifdef _WIN32
+//         buffer[i / 2] = ((b1 << 4) & 0xF0) + (b2 & 0x0F);
+// #else
         buffer[i / 2] = ((b2 << 4) & 0xF0) + (b1 & 0x0F);
-#endif
+// #endif
     }
 
     if (data) { delete[] data; data = nullptr; }
