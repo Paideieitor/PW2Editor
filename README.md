@@ -18,27 +18,19 @@ If you are working with a USA dump of Pokémon White 2 Edition, you can access t
 2. Download [CTRMap](https://github.com/ds-pokemon-hacking/CTRMap-CE/releases)
 3. Download [CTRMapV](https://github.com/ds-pokemon-hacking/CTRMapV/releases)
 4. Download [PMC](https://github.com/ds-pokemon-hacking/PMC/releases)
-```If you plan on using the Patcher for extra features, make sure to also download the following:
+If you plan on using the Patcher for extra features, make sure to also download the following:
 1. Download latest [Git version](https://git-scm.com/downloads)
 2. Download [Arm-none-eabi](https://gitlab.arm.com/tooling/gnu-toolchains-for-arm)
 If you are unsure how or what to download you should look for the windows hosted toolchains and download the ZIP file that matches your architecture. If that sounds like nonsense [this](https://gitlab.arm.com/api/v4/projects/tooling%2Fgnu-toolchains-for-arm/packages/generic/gnu-toolchain/13.2.Rel1/arm-gnu-toolchain-13.2.Rel1-mingw-w64-i686-arm-none-eabi.zip) is the one I used when testing on Windows.
 3. Unzip the file you downloaded in ``PW2EditorWindows/Tools`` 
 4. Rename the unziped folder to ``Arm-None-Eabi`` (It's important that the name is exactly this)
-```
-6. In CTRMap:
+
+Now to create a CTRMap project, open CTRMap and:
     - Install CTRMapV in the ``Global plug-in manager`` or the ``Additional plug-ins`` tab
     - In the "Games" tab use the ``Add a ROM`` button to add the base data of the game you want to modify
     - Create and open the CTRMap project with the game you just created  
 _if you will use Code Injection_
     - In the ``Extras`` tab click ``Install/Update PMC`` and select the PMC file you downloaded
-7. Open ``PW2Editor.exe``
-8. In ``PW2Editor``:
-    - Use the ``Load Project`` button and select your CTRMap project
-    - Use the ``Open Project`` button to open the project  
-_if you will use Code Injection_
-    - Click ``Patcher -> Download PW2Code`` to download the patches
-    - Click ``Patcher -> Options`` and select the features you would want to inject
-    - Click ``Patcher -> Save + Build``
 
 ## How to Install - Linux
 This guide asumes you have CTRMap running with CTRMap-V and PMC installed (if you want to use the Patcher).
