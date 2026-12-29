@@ -46,31 +46,45 @@ void Log(LogLevel logLevel, const char* format, ...)
 		return;
 	
 	string logName = GetLogName();
-#ifndef _WIN32
-    fflush(stdout);
-    int stdoutBackup = dup(STDOUT_FILENO);
-#endif
-	FILE* logFile = freopen(logName.c_str(), "a", stdout);
-	if (logFile == nullptr)
-	{
-		return;
-	}
-	fseek(logFile, 0, SEEK_END);
+    FILE* logFile = fopen(logName.c_str(), "a");
+    if (logFile == nullptr)
+        printf("ERROR logging\n");
+    fseek(logFile, 0, SEEK_END);
 
-	printf("%s: ", logLevels[logLevel]);
+    fprintf(logFile, "%s: ", logLevels[logLevel]);
 
-	va_list args;
-	va_start(args, format);
-	vprintf(format, args);
-	va_end(args);
+    va_list args;
+    va_start(args, format);
+    vfprintf(logFile, format, args);
+    va_end(args);
 
-	printf("\n");
-
-	fclose(logFile);
-
-#ifndef _WIN32
-    fflush(stdout);
-    dup2(stdoutBackup, STDOUT_FILENO);
-    close(stdoutBackup);
-#endif
+    fprintf(logFile, "\n");
+    fclose(logFile);
+// #ifndef _WIN32
+//     fflush(stdout);
+//     int stdoutBackup = dup(STDOUT_FILENO);
+// #endif
+// 	FILE* logFile = freopen(logName.c_str(), "a", stdout);
+// 	if (logFile == nullptr)
+// 	{
+// 		return;
+// 	}
+// 	fseek(logFile, 0, SEEK_END);
+// 
+// 	printf("%s: ", logLevels[logLevel]);
+// 
+// 	va_list args;
+// 	va_start(args, format);
+// 	vprintf(format, args);
+// 	va_end(args);
+// 
+// 	printf("\n");
+// 
+// 	fclose(logFile);
+// 
+// #ifndef _WIN32
+//     fflush(stdout);
+//     dup2(stdoutBackup, STDOUT_FILENO);
+//     close(stdoutBackup);
+// #endif
 }
