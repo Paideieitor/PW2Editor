@@ -240,19 +240,19 @@ void LaunchCommand(const string& command, bool pause = true)
 {
     string buildScript;
 #ifdef _WIN32
-	buildScript = "@ECHO OFF\n";
-	buildScript += command;
-    if (pause)
-        buildScript += "\nPAUSE";
+	buildScript = command;
+    // if (pause)
+    //     buildScript += "\nPAUSE";
 #else
     buildScript = "#!/bin/bash\n";
     buildScript += command;
-    if (pause)
-    {
-        buildScript += "\necho \"Press Enter to exit\"\n";
-        buildScript += "read";
-    }
+    // if (pause)
+    // {
+    //     buildScript += "\necho \"Press Enter to exit\"\n";
+    //     buildScript += "read";
+    // }
 #endif
+    buildScript += "\necho \"SCRIPT FINISHED\"\n";
 
 	FileStream fileStream;
 	LoadEmptyFileStream(fileStream);
@@ -844,7 +844,8 @@ void Engine::CompileBuilder()
 {
 	string path = GetAbsolutePath(BUILDER_DIR);
 
-	string command = "cd ";
+	string command = "echo \"Building PW2Builder...\"\n";
+	command += "cd ";
 	command += PATH_FORMAT(path) + '\n';
 	command += "g++ ";
 	command += BUILDER_SOURCE;
