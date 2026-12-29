@@ -171,6 +171,8 @@ private:
 	bool enableBuilder = false;
 	bool patcherOptions = false;
 	Klang patchSettings;
+
+    u32 uniqueDisplayId = 0;
 };
 
 #define SEARCH_TEXT_SIZE 64

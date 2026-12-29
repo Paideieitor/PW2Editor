@@ -19,7 +19,11 @@
 #include "Modules/Trainer.h"
 #include "Modules/Encounter.h"
 
+#ifdef _WIN32
+#define SCRIPT_RUN(script) system(PATH_FORMAT(script).c_str());
+#else
 #define SCRIPT_RUN(script) system((string("chmod +x ") + PATH_FORMAT(script)).c_str()); system(PATH_FORMAT(script).c_str());
+#endif
 
 #define CACHE_SIZE 64
 
@@ -533,8 +537,10 @@ void Engine::DisplayImage(const string& narcDir, u32 imgFileIdx, u32 flags, u32 
     if (texture.texture == 0 || texture.width == 0 || texture.height == 0)
         return;
 
+    string IdStr = to_string(keyVar);
+
     ImGui::Image(texture.texture, ImVec2(texture.width, texture.height));
-    if (ImGui::Button(string("Edit##" + to_string(keyVar)).c_str()))
+    if (ImGui::Button(string(string("Edit##") + IdStr + to_string(uniqueDisplayId++)).c_str()))
     {
         string command = GetAbsolutePath(PAINT_EXECUTABLE);
         command += string(" -i ") + GetAbsolutePath(PathConcat("tmp", Cache<Image>::GenerateDataStr(narcDir, imgFileIdx)));
@@ -552,7 +558,7 @@ void Engine::DisplayImage(const string& narcDir, u32 imgFileIdx, u32 flags, u32 
         LaunchCommand(command, false);
     }
     ImGui::SameLine();
-    if (ImGui::Button(string("Update##" + to_string(keyVar)).c_str()))
+    if (ImGui::Button(string(string("Update##") + IdStr + to_string(uniqueDisplayId++)).c_str()))
     {
         textureCache.Update(narcDir, keyVar, project, TEXTURE_FULL, flags, palIdx);
     }
@@ -623,6 +629,8 @@ void Engine::DisplayItemIcon(u32 item, bool full)
 
 ReturnState Engine::RenderGUI()
 {
+    uniqueDisplayId = 0;
+
 	if (quit)
 	{
 		if (quitMessage.empty())
@@ -997,7 +1005,7 @@ void Engine::MenuBar()
 
 		if (ImGui::BeginMenu("Editors"))
 		{
-			if (ImGui::MenuItem(u8"Pokémon", "Ctrl+1"))
+			if (ImGui::MenuItem("Pokemon", "Ctrl+1"))
 				project->group = POKEMON_GROUP;
 			if (ImGui::MenuItem("Items", "Ctrl+2"))
 				project->group = ITEM_GROUP;
